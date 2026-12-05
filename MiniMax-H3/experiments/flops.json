@@ -1,0 +1,417 @@
+{
+  "complete": true,
+  "measurement_kind": "algorithmic_flops_from_recorded_executed_work",
+  "runtime_profiler_measurement": false,
+  "new_inference_runs": 0,
+  "scope": "50 main DiT blocks over all 49 actual denoising steps; Q/K/V/out projections, gated FFN matrices and QK/AV attention matmuls",
+  "multiply_accumulate_flops": 2,
+  "tflops_unit": "1e12 operations per request, not operations per second",
+  "tp_aggregation": "Count each rank's local head/FFN shard, then sum four ranks; independently checked against one full-model formula",
+  "model_config_sha256": "f619093a231fcfbcc3d035bec26c50ad864e7331a500d5c519f5045dc1e50458",
+  "architecture": {
+    "hidden_size": 5376,
+    "num_layers": 50,
+    "num_attention_heads": 56,
+    "attention_head_dim": 128,
+    "ffn_hidden_size": 14336
+  },
+  "excluded": [
+    "Text encoder and text token refiner",
+    "Video/audio VAE encoding or decoding",
+    "DiT input/output projections and timestep/AdaLN projections",
+    "Softmax, normalization, activation, rotary embeddings, gates and residual additions",
+    "Cache selection/merging, solver updates, collectives and data transfer",
+    "Kernel-specific tile padding, recomputation and hardware instruction counts"
+  ],
+  "results": [
+    {
+      "sample_id": "eval00_dancer",
+      "method": "baseline",
+      "job_id": "093ef861-79c1-47a2-8ff7-1a0b649f871e",
+      "actions": {
+        "full": 49
+      },
+      "components_flops": {
+        "q_projection": 7142015552716800,
+        "kv_projection": 14284031105433600,
+        "output_projection": 7142015552716800,
+        "ffn_gate_up": 28568062210867200,
+        "ffn_down": 14284031105433600,
+        "attention_qk_av": 100312543821414400
+      },
+      "linear_flops": 71420155527168000,
+      "attention_matmul_flops": 100312543821414400,
+      "main_block_flops": 171732699348582400,
+      "main_block_tflops": 171732.6993485824,
+      "per_rank_flops": [
+        42933174837145600,
+        42933174837145600,
+        42933174837145600,
+        42933174837145600
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "output_projection_rows": 92668800,
+        "mlp_rows": 92668800,
+        "attention_pairs_per_head": 3498623877700
+      },
+      "main_block_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "sencache",
+      "job_id": "d0cd21c2-d7a1-4ea2-aa4a-300e918afd0f",
+      "actions": {
+        "full": 35,
+        "reuse": 14
+      },
+      "components_flops": {
+        "q_projection": 5101439680512000,
+        "kv_projection": 10202879361024000,
+        "output_projection": 5101439680512000,
+        "ffn_gate_up": 20405758722048000,
+        "ffn_down": 10202879361024000,
+        "attention_qk_av": 71651817015296000
+      },
+      "linear_flops": 51014396805120000,
+      "attention_matmul_flops": 71651817015296000,
+      "main_block_flops": 122666213820416000,
+      "main_block_tflops": 122666.213820416,
+      "per_rank_flops": [
+        30666553455104000,
+        30666553455104000,
+        30666553455104000,
+        30666553455104000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 66192000,
+        "kv_projection_rows": 66192000,
+        "output_projection_rows": 66192000,
+        "mlp_rows": 66192000,
+        "attention_pairs_per_head": 2499017055500
+      },
+      "main_block_reduction_percent": 28.57142857142857
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "spatial_oracle",
+      "job_id": "967d9ded-e5bf-4205-b7b7-844b5b9a56a1",
+      "actions": {
+        "full": 1,
+        "partial": 48
+      },
+      "components_flops": {
+        "q_projection": 7142015552716800,
+        "kv_projection": 14284031105433600,
+        "output_projection": 7142015552716800,
+        "ffn_gate_up": 28568062210867200,
+        "ffn_down": 14284031105433600,
+        "attention_qk_av": 100312543821414400
+      },
+      "linear_flops": 71420155527168000,
+      "attention_matmul_flops": 100312543821414400,
+      "main_block_flops": 171732699348582400,
+      "main_block_tflops": 171732.6993485824,
+      "per_rank_flops": [
+        42933174837145600,
+        42933174837145600,
+        42933174837145600,
+        42933174837145600
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "output_projection_rows": 92668800,
+        "mlp_rows": 92668800,
+        "attention_pairs_per_head": 3498623877700
+      },
+      "main_block_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "hybrid_oracle",
+      "job_id": "a5085d21-7c03-4959-9a3f-f6f34565a491",
+      "actions": {
+        "full": 25,
+        "partial": 13,
+        "reuse": 11
+      },
+      "components_flops": {
+        "q_projection": 5538705938841600,
+        "kv_projection": 11077411877683200,
+        "output_projection": 5538705938841600,
+        "ffn_gate_up": 22154823755366400,
+        "ffn_down": 11077411877683200,
+        "attention_qk_av": 77793401330892800
+      },
+      "linear_flops": 55387059388416000,
+      "attention_matmul_flops": 77793401330892800,
+      "main_block_flops": 133180460719308800,
+      "main_block_tflops": 133180.4607193088,
+      "per_rank_flops": [
+        33295115179827200,
+        33295115179827200,
+        33295115179827200,
+        33295115179827200
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 71865600,
+        "kv_projection_rows": 71865600,
+        "output_projection_rows": 71865600,
+        "mlp_rows": 71865600,
+        "attention_pairs_per_head": 2713218517400
+      },
+      "main_block_reduction_percent": 22.44897959183674
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "hybrid_pq",
+      "job_id": "3179340f-4a8d-4669-a078-18f9251cb5f1",
+      "actions": {
+        "full": 25,
+        "partial": 13,
+        "reuse": 11
+      },
+      "components_flops": {
+        "q_projection": 4602486325248000,
+        "kv_projection": 11077411877683200,
+        "output_projection": 4602486325248000,
+        "ffn_gate_up": 18409945300992000,
+        "ffn_down": 9204972650496000,
+        "attention_qk_av": 64631644270592000
+      },
+      "linear_flops": 47897302479667200,
+      "attention_matmul_flops": 64631644270592000,
+      "main_block_flops": 112528946750259200,
+      "main_block_tflops": 112528.9467502592,
+      "per_rank_flops": [
+        28132236687564800,
+        28132236687564800,
+        28132236687564800,
+        28132236687564800
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 59718000,
+        "kv_projection_rows": 71865600,
+        "output_projection_rows": 59718000,
+        "mlp_rows": 59718000,
+        "attention_pairs_per_head": 2254172861000
+      },
+      "main_block_reduction_percent": 34.47436208881317
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "baseline",
+      "job_id": "ec8d0bd6-231a-4191-b04f-6bd5044ad326",
+      "actions": {
+        "full": 49
+      },
+      "components_flops": {
+        "q_projection": 7142015552716800,
+        "kv_projection": 14284031105433600,
+        "output_projection": 7142015552716800,
+        "ffn_gate_up": 28568062210867200,
+        "ffn_down": 14284031105433600,
+        "attention_qk_av": 100323152713728000
+      },
+      "linear_flops": 71420155527168000,
+      "attention_matmul_flops": 100323152713728000,
+      "main_block_flops": 171743308240896000,
+      "main_block_tflops": 171743.308240896,
+      "per_rank_flops": [
+        42935827060224000,
+        42935827060224000,
+        42935827060224000,
+        42935827060224000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "output_projection_rows": 92668800,
+        "mlp_rows": 92668800,
+        "attention_pairs_per_head": 3498993886500
+      },
+      "main_block_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "sencache",
+      "job_id": "1ce93b1c-7f2a-4e7f-85e1-511306a8957a",
+      "actions": {
+        "full": 35,
+        "reuse": 14
+      },
+      "components_flops": {
+        "q_projection": 5101439680512000,
+        "kv_projection": 10202879361024000,
+        "output_projection": 5101439680512000,
+        "ffn_gate_up": 20405758722048000,
+        "ffn_down": 10202879361024000,
+        "attention_qk_av": 71659394795520000
+      },
+      "linear_flops": 51014396805120000,
+      "attention_matmul_flops": 71659394795520000,
+      "main_block_flops": 122673791600640000,
+      "main_block_tflops": 122673.79160064,
+      "per_rank_flops": [
+        30668447900160000,
+        30668447900160000,
+        30668447900160000,
+        30668447900160000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 66192000,
+        "kv_projection_rows": 66192000,
+        "output_projection_rows": 66192000,
+        "mlp_rows": 66192000,
+        "attention_pairs_per_head": 2499281347500
+      },
+      "main_block_reduction_percent": 28.57142857142857
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "spatial_oracle",
+      "job_id": "3f8129f5-ddab-4c86-8d4e-564d28feb510",
+      "actions": {
+        "full": 1,
+        "partial": 48
+      },
+      "components_flops": {
+        "q_projection": 7142015552716800,
+        "kv_projection": 14284031105433600,
+        "output_projection": 7142015552716800,
+        "ffn_gate_up": 28568062210867200,
+        "ffn_down": 14284031105433600,
+        "attention_qk_av": 100323152713728000
+      },
+      "linear_flops": 71420155527168000,
+      "attention_matmul_flops": 100323152713728000,
+      "main_block_flops": 171743308240896000,
+      "main_block_tflops": 171743.308240896,
+      "per_rank_flops": [
+        42935827060224000,
+        42935827060224000,
+        42935827060224000,
+        42935827060224000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "output_projection_rows": 92668800,
+        "mlp_rows": 92668800,
+        "attention_pairs_per_head": 3498993886500
+      },
+      "main_block_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "hybrid_oracle",
+      "job_id": "02eb1eb5-635f-4ad8-9f45-5647436edce3",
+      "actions": {
+        "full": 24,
+        "partial": 14,
+        "reuse": 11
+      },
+      "components_flops": {
+        "q_projection": 5538705938841600,
+        "kv_projection": 11077411877683200,
+        "output_projection": 5538705938841600,
+        "ffn_gate_up": 22154823755366400,
+        "ffn_down": 11077411877683200,
+        "attention_qk_av": 77801628635136000
+      },
+      "linear_flops": 55387059388416000,
+      "attention_matmul_flops": 77801628635136000,
+      "main_block_flops": 133188688023552000,
+      "main_block_tflops": 133188.688023552,
+      "per_rank_flops": [
+        33297172005888000,
+        33297172005888000,
+        33297172005888000,
+        33297172005888000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 71865600,
+        "kv_projection_rows": 71865600,
+        "output_projection_rows": 71865600,
+        "mlp_rows": 71865600,
+        "attention_pairs_per_head": 2713505463000
+      },
+      "main_block_reduction_percent": 22.44897959183674
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "hybrid_pq",
+      "job_id": "c090d12c-b6e0-4f33-b766-b02454ea1124",
+      "actions": {
+        "full": 24,
+        "partial": 14,
+        "reuse": 11
+      },
+      "components_flops": {
+        "q_projection": 4547673902284800,
+        "kv_projection": 11077411877683200,
+        "output_projection": 4547673902284800,
+        "ffn_gate_up": 18190695609139200,
+        "ffn_down": 9095347804569600,
+        "attention_qk_av": 63868558808678400
+      },
+      "linear_flops": 47458803095961600,
+      "attention_matmul_flops": 63868558808678400,
+      "main_block_flops": 111327361904640000,
+      "main_block_tflops": 111327.36190464,
+      "per_rank_flops": [
+        27831840476160000,
+        27831840476160000,
+        27831840476160000,
+        27831840476160000
+      ],
+      "work_counts_one_model": {
+        "q_projection_rows": 59006800,
+        "kv_projection_rows": 71865600,
+        "output_projection_rows": 59006800,
+        "mlp_rows": 59006800,
+        "attention_pairs_per_head": 2227558552200
+      },
+      "main_block_reduction_percent": 35.178049703988165
+    }
+  ],
+  "by_method": [
+    {
+      "method": "baseline",
+      "sample_count": 2,
+      "sum_main_block_flops": 343476007589478400,
+      "mean_main_block_tflops": 171738.0037947392,
+      "reduction_from_paired_baselines_percent": 0.0
+    },
+    {
+      "method": "sencache",
+      "sample_count": 2,
+      "sum_main_block_flops": 245340005421056000,
+      "mean_main_block_tflops": 122670.002710528,
+      "reduction_from_paired_baselines_percent": 28.57142857142857
+    },
+    {
+      "method": "spatial_oracle",
+      "sample_count": 2,
+      "sum_main_block_flops": 343476007589478400,
+      "mean_main_block_tflops": 171738.0037947392,
+      "reduction_from_paired_baselines_percent": 0.0
+    },
+    {
+      "method": "hybrid_oracle",
+      "sample_count": 2,
+      "sum_main_block_flops": 266369148742860800,
+      "mean_main_block_tflops": 133184.5743714304,
+      "reduction_from_paired_baselines_percent": 22.44897959183674
+    },
+    {
+      "method": "hybrid_pq",
+      "sample_count": 2,
+      "sum_main_block_flops": 223856308654899200,
+      "mean_main_block_tflops": 111928.1543274496,
+      "reduction_from_paired_baselines_percent": 34.82621676374797
+    }
+  ]
+}

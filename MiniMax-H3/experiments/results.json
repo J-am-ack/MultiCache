@@ -1,0 +1,409 @@
+{
+  "complete": true,
+  "calibration_complete": true,
+  "held_out_five_method_validation_complete": true,
+  "calibration_samples": 8,
+  "timesteps": 49,
+  "logical_calibration_forwards": 1200,
+  "validation_samples": 2,
+  "requests_per_method_per_prompt": 1,
+  "parameters_selected_on_validation": false,
+  "original_mixkit_reproduction": false,
+  "table_sha256": "725448bbd386102b485433e446bf99d2ebb899064b8813de6a3fc257033e0060",
+  "frozen_table_verification_sha256": "9fe85c7143f7249522db6e0de59613369b973d74e52d20ce185b66062053e61a",
+  "evaluation_summary_sha256": "370dd6f7ad704ab201d549b1ec0f1649bda1bad2e627e38db9a286c520cd6461",
+  "averaging_note": "Arithmetic mean of two single-request prompt timings. Not repeated timing or a population estimate.",
+  "results": [
+    {
+      "sample_id": "eval00_dancer",
+      "method": "baseline",
+      "job_id": "093ef861-79c1-47a2-8ff7-1a0b649f871e",
+      "client_seconds": 380.9991813939996,
+      "forward_seconds": 370.14736023917794,
+      "actions": {
+        "full": 49
+      },
+      "work": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "mlp_rows": 92668800
+      },
+      "peak_device_mib": 7726,
+      "video_sha256": "43685ebbd5c5aa2356790b8935c8f1fff4aeb0889944171a6a490f1718e86bf7",
+      "client_time_reduction_percent": 0.0,
+      "q_ffn_row_reduction_percent": 0.0,
+      "kv_row_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "sencache",
+      "job_id": "d0cd21c2-d7a1-4ea2-aa4a-300e918afd0f",
+      "client_seconds": 285.05195836303756,
+      "forward_seconds": 273.4473523190245,
+      "actions": {
+        "full": 35,
+        "reuse": 14
+      },
+      "work": {
+        "q_projection_rows": 66192000,
+        "kv_projection_rows": 66192000,
+        "mlp_rows": 66192000
+      },
+      "peak_device_mib": 8974,
+      "video_sha256": "eaebe497082e11368e5768cc96f3570aaafb71ccaf2b61d61370b2b10c35ca96",
+      "client_time_reduction_percent": 25.183052278461705,
+      "q_ffn_row_reduction_percent": 28.57142857142857,
+      "kv_row_reduction_percent": 28.57142857142857,
+      "psnr_db": 42.772932,
+      "ssim": 0.988362,
+      "audio_relative_rms": 0.1971763800478441,
+      "audio_pearson": 0.9817973928219792
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "spatial_oracle",
+      "job_id": "967d9ded-e5bf-4205-b7b7-844b5b9a56a1",
+      "client_seconds": 383.04143861308694,
+      "forward_seconds": 371.2315872577019,
+      "actions": {
+        "full": 1,
+        "partial": 48
+      },
+      "work": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "mlp_rows": 92668800
+      },
+      "peak_device_mib": 8198,
+      "video_sha256": "db5c49e4fc5c83e11899a1e9dcb685b6e57d87163dec08a0c30211255cf347c4",
+      "client_time_reduction_percent": -0.5360266685128012,
+      "q_ffn_row_reduction_percent": 0.0,
+      "kv_row_reduction_percent": 0.0,
+      "psnr_db": 19.916277,
+      "ssim": 0.81909,
+      "audio_relative_rms": 0.6562261579587509,
+      "audio_pearson": 0.8756377119080725
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "hybrid_oracle",
+      "job_id": "a5085d21-7c03-4959-9a3f-f6f34565a491",
+      "client_seconds": 305.63332910696045,
+      "forward_seconds": 294.48188656335697,
+      "actions": {
+        "full": 25,
+        "partial": 13,
+        "reuse": 11
+      },
+      "work": {
+        "q_projection_rows": 71865600,
+        "kv_projection_rows": 71865600,
+        "mlp_rows": 71865600
+      },
+      "peak_device_mib": 8964,
+      "video_sha256": "dc605800384b7a58ba657acd930a0656ab0fb8e007ee94657aaebfcdcc79f2b5",
+      "client_time_reduction_percent": 19.781106093532962,
+      "q_ffn_row_reduction_percent": 22.44897959183674,
+      "kv_row_reduction_percent": 22.44897959183674,
+      "psnr_db": 39.646688,
+      "ssim": 0.986652,
+      "audio_relative_rms": 0.16624339645648373,
+      "audio_pearson": 0.9867022868964943
+    },
+    {
+      "sample_id": "eval00_dancer",
+      "method": "hybrid_pq",
+      "job_id": "3179340f-4a8d-4669-a078-18f9251cb5f1",
+      "client_seconds": 264.56275563593954,
+      "forward_seconds": 252.9041025931947,
+      "actions": {
+        "full": 25,
+        "partial": 13,
+        "reuse": 11
+      },
+      "work": {
+        "q_projection_rows": 59718000,
+        "kv_projection_rows": 71865600,
+        "mlp_rows": 59718000
+      },
+      "peak_device_mib": 29398,
+      "video_sha256": "eef39e305fd54be1b02427545a9c551aff5bbe6eb6eed13f3a6841ca7e62ee3c",
+      "client_time_reduction_percent": 30.56080733088259,
+      "q_ffn_row_reduction_percent": 35.55759867398736,
+      "kv_row_reduction_percent": 22.44897959183674,
+      "psnr_db": 28.504005,
+      "ssim": 0.973286,
+      "audio_relative_rms": 0.16939707730552797,
+      "audio_pearson": 0.9863417992584456
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "baseline",
+      "job_id": "ec8d0bd6-231a-4191-b04f-6bd5044ad326",
+      "client_seconds": 381.9408769388683,
+      "forward_seconds": 370.21809387020767,
+      "actions": {
+        "full": 49
+      },
+      "work": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "mlp_rows": 92668800
+      },
+      "peak_device_mib": 7330,
+      "video_sha256": "3b49dcd8710973d616260241407168409e217374f3bfe1e92cfc9338a6e40a98",
+      "client_time_reduction_percent": 0.0,
+      "q_ffn_row_reduction_percent": 0.0,
+      "kv_row_reduction_percent": 0.0
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "sencache",
+      "job_id": "1ce93b1c-7f2a-4e7f-85e1-511306a8957a",
+      "client_seconds": 285.09182074666023,
+      "forward_seconds": 273.47536686854437,
+      "actions": {
+        "full": 35,
+        "reuse": 14
+      },
+      "work": {
+        "q_projection_rows": 66192000,
+        "kv_projection_rows": 66192000,
+        "mlp_rows": 66192000
+      },
+      "peak_device_mib": 8962,
+      "video_sha256": "3d26226b32f83bf0beefe45d45ec66188e191b275bc0790765a8dc41809e1e02",
+      "client_time_reduction_percent": 25.357080647775042,
+      "q_ffn_row_reduction_percent": 28.57142857142857,
+      "kv_row_reduction_percent": 28.57142857142857,
+      "psnr_db": 31.880324,
+      "ssim": 0.952936,
+      "audio_relative_rms": 0.6427327218777815,
+      "audio_pearson": 0.7879543717354671
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "spatial_oracle",
+      "job_id": "3f8129f5-ddab-4c86-8d4e-564d28feb510",
+      "client_seconds": 382.96899330895394,
+      "forward_seconds": 371.29133321205154,
+      "actions": {
+        "full": 1,
+        "partial": 48
+      },
+      "work": {
+        "q_projection_rows": 92668800,
+        "kv_projection_rows": 92668800,
+        "mlp_rows": 92668800
+      },
+      "peak_device_mib": 8200,
+      "video_sha256": "537225451f779ff8b0bab0067669e3db37227d2010d5763d0cca304001d5270f",
+      "client_time_reduction_percent": -0.2691820729757044,
+      "q_ffn_row_reduction_percent": 0.0,
+      "kv_row_reduction_percent": 0.0,
+      "psnr_db": 16.591136,
+      "ssim": 0.597584,
+      "audio_relative_rms": 1.003554982437369,
+      "audio_pearson": 0.5573784608184456
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "hybrid_oracle",
+      "job_id": "02eb1eb5-635f-4ad8-9f45-5647436edce3",
+      "client_seconds": 305.56495841173455,
+      "forward_seconds": 294.5171292424202,
+      "actions": {
+        "full": 24,
+        "partial": 14,
+        "reuse": 11
+      },
+      "work": {
+        "q_projection_rows": 71865600,
+        "kv_projection_rows": 71865600,
+        "mlp_rows": 71865600
+      },
+      "peak_device_mib": 8966,
+      "video_sha256": "589891260829d8051416671b60e2b23dd17dddf1fa4f33f938a035c6fb77cbe5",
+      "client_time_reduction_percent": 19.99679090105827,
+      "q_ffn_row_reduction_percent": 22.44897959183674,
+      "kv_row_reduction_percent": 22.44897959183674,
+      "psnr_db": 29.980687,
+      "ssim": 0.929304,
+      "audio_relative_rms": 0.5941649473053082,
+      "audio_pearson": 0.8160799330080953
+    },
+    {
+      "sample_id": "eval01_cyclist",
+      "method": "hybrid_pq",
+      "job_id": "c090d12c-b6e0-4f33-b766-b02454ea1124",
+      "client_seconds": 261.4389938521199,
+      "forward_seconds": 250.36980066960678,
+      "actions": {
+        "full": 24,
+        "partial": 14,
+        "reuse": 11
+      },
+      "work": {
+        "q_projection_rows": 59006800,
+        "kv_projection_rows": 71865600,
+        "mlp_rows": 59006800
+      },
+      "peak_device_mib": 29400,
+      "video_sha256": "3a4e1f1d63688398a5b30e211bfb77f62703514841217291f9413edb42b9389e",
+      "client_time_reduction_percent": 31.549878623239213,
+      "q_ffn_row_reduction_percent": 36.32506302013191,
+      "kv_row_reduction_percent": 22.44897959183674,
+      "psnr_db": 26.10788,
+      "ssim": 0.89079,
+      "audio_relative_rms": 0.5955412987618064,
+      "audio_pearson": 0.8148274883479748
+    }
+  ],
+  "by_method": [
+    {
+      "method": "baseline",
+      "mean_client_seconds": 381.47002916643396,
+      "time_reduction_from_mean_baseline_percent": 0.0,
+      "baseline_over_method_time_ratio": 1.0,
+      "peak_device_mib_max": 7726,
+      "q_ffn_row_reduction_percent_range": [
+        0.0,
+        0.0
+      ],
+      "kv_row_reduction_percent_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "method": "sencache",
+      "mean_client_seconds": 285.0718895548489,
+      "time_reduction_from_mean_baseline_percent": 25.270173864570346,
+      "baseline_over_method_time_ratio": 1.3381537890744493,
+      "peak_device_mib_max": 8974,
+      "q_ffn_row_reduction_percent_range": [
+        28.57142857142857,
+        28.57142857142857
+      ],
+      "kv_row_reduction_percent_range": [
+        28.57142857142857,
+        28.57142857142857
+      ],
+      "ssim_range": [
+        0.952936,
+        0.988362
+      ],
+      "psnr_db_range": [
+        31.880324,
+        42.772932
+      ],
+      "audio_relative_rms_range": [
+        0.1971763800478441,
+        0.6427327218777815
+      ],
+      "audio_pearson_range": [
+        0.7879543717354671,
+        0.9817973928219792
+      ]
+    },
+    {
+      "method": "spatial_oracle",
+      "mean_client_seconds": 383.00521596102044,
+      "time_reduction_from_mean_baseline_percent": -0.40243968784154927,
+      "baseline_over_method_time_ratio": 0.9959917339748638,
+      "peak_device_mib_max": 8200,
+      "q_ffn_row_reduction_percent_range": [
+        0.0,
+        0.0
+      ],
+      "kv_row_reduction_percent_range": [
+        0.0,
+        0.0
+      ],
+      "ssim_range": [
+        0.597584,
+        0.81909
+      ],
+      "psnr_db_range": [
+        16.591136,
+        19.916277
+      ],
+      "audio_relative_rms_range": [
+        0.6562261579587509,
+        1.003554982437369
+      ],
+      "audio_pearson_range": [
+        0.5573784608184456,
+        0.8756377119080725
+      ]
+    },
+    {
+      "method": "hybrid_oracle",
+      "mean_client_seconds": 305.5991437593475,
+      "time_reduction_from_mean_baseline_percent": 19.88908160698105,
+      "baseline_over_method_time_ratio": 1.2482692996902933,
+      "peak_device_mib_max": 8966,
+      "q_ffn_row_reduction_percent_range": [
+        22.44897959183674,
+        22.44897959183674
+      ],
+      "kv_row_reduction_percent_range": [
+        22.44897959183674,
+        22.44897959183674
+      ],
+      "ssim_range": [
+        0.929304,
+        0.986652
+      ],
+      "psnr_db_range": [
+        29.980687,
+        39.646688
+      ],
+      "audio_relative_rms_range": [
+        0.16624339645648373,
+        0.5941649473053082
+      ],
+      "audio_pearson_range": [
+        0.8160799330080953,
+        0.9867022868964943
+      ]
+    },
+    {
+      "method": "hybrid_pq",
+      "mean_client_seconds": 263.0008747440297,
+      "time_reduction_from_mean_baseline_percent": 31.05595338152152,
+      "baseline_over_method_time_ratio": 1.450451560428103,
+      "peak_device_mib_max": 29400,
+      "q_ffn_row_reduction_percent_range": [
+        35.55759867398736,
+        36.32506302013191
+      ],
+      "kv_row_reduction_percent_range": [
+        22.44897959183674,
+        22.44897959183674
+      ],
+      "ssim_range": [
+        0.89079,
+        0.973286
+      ],
+      "psnr_db_range": [
+        26.10788,
+        28.504005
+      ],
+      "audio_relative_rms_range": [
+        0.16939707730552797,
+        0.5955412987618064
+      ],
+      "audio_pearson_range": [
+        0.8148274883479748,
+        0.9863417992584456
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic calibration data, not the original MixKit videos.",
+    "Two held-out prompts do not establish benchmark-wide generalization or statistical timing confidence.",
+    "PSNR/SSIM/PCM similarity are not complete perceptual or audiovisual synchronization evaluation.",
+    "Main-block algorithmic FLOPs are reported separately in flops.json; they are not whole-pipeline profiler measurements. Spatial and hybrid oracles still compute all rows on partial steps."
+  ]
+}
