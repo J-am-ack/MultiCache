@@ -42,6 +42,16 @@ We provide precomputed sensitivity weights on Hugging Face:
 
 ---
 
+## MiniMax-H3
+
+The [MiniMax-H3 adaptation](MiniMax-H3/README.md) includes source-video sensitivity
+calibration, a precomputed table, temporal/spatial/hybrid caching, a partial-query
+backend, and a reproducible five-method comparison. See the
+[experiment report](MiniMax-H3/EXPERIMENTS.md) for measured quality, latency and
+algorithmic FLOPs, including the synthetic-data and evaluation-scope limitations.
+
+---
+
 ## 🙏 Acknowledgement
 
 This repository is built upon the foundational contributions of **[TeaCache](https://github.com/ali-vilab/TeaCache)**, **[MagCache](https://github.com/Zehong-Ma/MagCache)**, **[Diffusers](https://github.com/huggingface/diffusers)**, **[Wan2.1](https://github.com/Wan-Video/Wan2.1)**, **[CogVideoX](https://github.com/THUDM/CogVideo)** and **[LTX-Video](https://github.com/Lightricks/LTX-Video)**. We greatly appreciate the tremendous effort behind their work!

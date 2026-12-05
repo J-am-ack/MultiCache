@@ -1,0 +1,10 @@
+_development/
+EXPERIMENT_COVERAGE.md
+wan_prompt.txt
+outputs/
+runs/
+logs/
+tmp/
+__pycache__/
+*.pyc
+*.lock
