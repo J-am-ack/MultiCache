@@ -7,6 +7,7 @@ comparisons and FLOP accounting from executed-work traces.
 
 - [Calibration protocol and regeneration](calibration/README.md)
 - [Measured experiment results and limitations](EXPERIMENTS.md)
+- [Original calibration and five-method videos](assets/README.md)
 - [Frozen prompts/seeds](calibration/spec.json)
 - [Runtime version and source pins](runtime.json)
 
@@ -120,7 +121,9 @@ Two native-helper checks additionally require the pinned SGLang source; they
 skip when it is absent. CPU tests do not establish GPU numerical equivalence or
 end-to-end timing after packaging.
 
-Only formal source-video calibration and held-out comparisons are published.
-The `.gitignore` excludes development experiments, generated media, full logs
-and encoded caches. Portable scripts construct run paths from CLI arguments or
-environment variables; no workstation or server directory is required.
+The 18 original clips used for formal source-video calibration and held-out
+comparisons are published in [assets](assets/README.md), with relative paths and
+SHA-256 identities in [the media manifest](assets/manifest.json). The `.gitignore`
+continues to exclude development experiments, generated run directories, full
+logs and encoded caches. Portable scripts construct run paths from CLI arguments
+or environment variables; no workstation or server directory is required.

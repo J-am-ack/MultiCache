@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "model": "MiniMax-H3",
+  "model_variant": "FL2VA",
+  "path_base": "directory_containing_this_manifest",
+  "file_count": 18,
+  "total_bytes": 22567408,
+  "media_preservation": "Byte-for-byte copies of the original generated MP4 files, including their original audio; no transcoding.",
+  "provenance": "Eight native uncached synthetic calibration clips and ten held-out five-method evaluation clips.",
+  "prompt_spec": "../calibration/spec.json",
+  "evaluation_results": "../experiments/results.json",
+  "calibration_table_sha256": "725448bbd386102b485433e446bf99d2ebb899064b8813de6a3fc257033e0060",
+  "request_settings": {
+    "task": "t2va",
+    "quality": "lossless",
+    "conditions": [],
+    "target": {
+      "short_edge": 768,
+      "aspect_ratio": "16:9",
+      "duration_seconds": 5
+    },
+    "num_inference_steps": 50
+  },
+  "request_prompt_template": "integrated_multimodal_description: [Shot 1] {prompt}\n\noverall_soundscape: N/A\n\nnon_diegetic_music: N/A",
+  "files": [
+    {
+      "path": "calibration/cal00_cat.mp4",
+      "sample_id": "cal00_cat",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 42,
+      "prompt": "Summer beach vacation style, a white cat wearing sunglasses sits on a surfboard. The fluffy-furred feline gazes directly at the camera with a relaxed expression. Blurred beach scenery forms the background featuring crystal-clear waters, distant green hills, and a blue sky dotted with white clouds. The cat assumes a naturally relaxed posture, as if savoring the sea breeze and warm sunlight. A close-up shot highlights the feline's intricate details and the refreshing atmosphere of the seaside.",
+      "sha256": "248211c4207e36d8f2a7132402cb364caeb54ba1bc8f17ff3627bec8f670233d",
+      "bytes": 721415,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal01_dog.mp4",
+      "sample_id": "cal01_dog",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 43,
+      "prompt": "A brown dog runs quickly across a grassy park chasing a red ball. The camera tracks sideways at the dog's height. Its legs and ears move rapidly, trees pass in the background, and the dog slows down to pick up the ball. Natural daylight, realistic continuous motion, a single uninterrupted shot.",
+      "sha256": "954f9499ddbf1a4374803e401b483f816bb42fc7fb5673109654669b288bc962",
+      "bytes": 1595823,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal02_waterfall.mp4",
+      "sample_id": "cal02_waterfall",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 44,
+      "prompt": "A wide static view of a waterfall flowing down dark rocks into a pool in a green forest. White water and spray move continuously, small ripples spread across the pool, and leaves sway gently. No people. Realistic natural textures, a single uninterrupted shot.",
+      "sha256": "1fdad98a7b67386d6b235c180a9cf4ba0b33e79de6652f539ef1d0a35ad1f6ed",
+      "bytes": 1058860,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal03_cooking.mp4",
+      "sample_id": "cal03_cooking",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 45,
+      "prompt": "Close-up of an adult chef's hands carefully slicing a red bell pepper on a wooden board in a bright kitchen. The knife and fingers make repeated precise movements and pieces accumulate on the board. Fixed camera, realistic food and hand detail, a single uninterrupted shot.",
+      "sha256": "133d7121a5e246551ca5f7d3bd73db6388ad08ec613e712da04aeb306733b5a5",
+      "bytes": 1278786,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal04_market.mp4",
+      "sample_id": "cal04_market",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 46,
+      "prompt": "A street-level camera moves slowly through a busy outdoor flower market in daylight. Adults walk past in both directions, a vendor arranges colorful bouquets, and fabric awnings flutter above. Several independently moving subjects, realistic depth and occlusion, a single uninterrupted shot.",
+      "sha256": "7a10965649e7af42f87ece9e895204e8e94b6c2fef8e5a21d1f5800d64e9bcc0",
+      "bytes": 1740859,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal05_guitar.mp4",
+      "sample_id": "cal05_guitar",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 47,
+      "prompt": "An adult musician sits on a stool playing an acoustic guitar in a quiet room. A medium shot shows the right hand strumming and the left hand moving along the neck while the musician gently sways. Warm indoor light, fixed camera, realistic coordinated motion, a single uninterrupted shot.",
+      "sha256": "4d3d3fe0d82c5e1f5a8af770690e7b8d58067569cada5b98f93a22b787ce3e5e",
+      "bytes": 574594,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal06_train.mp4",
+      "sample_id": "cal06_train",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 48,
+      "prompt": "A passenger train enters an outdoor station and gradually slows beside the platform. A fixed side view shows the wheels and carriage windows moving across the frame, with a few adults waiting behind the safety line. Overcast daylight, realistic mechanical motion, a single uninterrupted shot.",
+      "sha256": "fed20321c1a925863c74b1c702f4c0712b91924a27dedcdb256f8a5179e67dae",
+      "bytes": 1004757,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "calibration/cal07_lake.mp4",
+      "sample_id": "cal07_lake",
+      "split": "calibration",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 49,
+      "prompt": "An aerial camera glides forward over a calm mountain lake toward a forested shoreline at sunrise. Small waves reflect the orange sky and thin mist drifts above the water. Slow continuous camera movement, no people or buildings, realistic landscape, a single uninterrupted shot.",
+      "sha256": "c442ad9bf5638c18e18844ce9835299995e91e879ad57fb0e57f6022179d5ea1",
+      "bytes": 1613465,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval00_dancer/baseline.mp4",
+      "sample_id": "eval00_dancer",
+      "split": "validation",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 1001,
+      "prompt": "An adult dancer performs a short energetic spin and a sweeping arm movement in a spacious rehearsal studio. A full-body static shot captures the motion of clothing and reflections on the wooden floor. Soft daylight through tall windows, realistic anatomy and movement, a single uninterrupted shot.",
+      "sha256": "43685ebbd5c5aa2356790b8935c8f1fff4aeb0889944171a6a490f1718e86bf7",
+      "bytes": 360984,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval00_dancer/sencache.mp4",
+      "sample_id": "eval00_dancer",
+      "split": "validation",
+      "method": "sencache",
+      "cache_method": "sencache_stack",
+      "seed": 1001,
+      "prompt": "An adult dancer performs a short energetic spin and a sweeping arm movement in a spacious rehearsal studio. A full-body static shot captures the motion of clothing and reflections on the wooden floor. Soft daylight through tall windows, realistic anatomy and movement, a single uninterrupted shot.",
+      "sha256": "eaebe497082e11368e5768cc96f3570aaafb71ccaf2b61d61370b2b10c35ca96",
+      "bytes": 354490,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval00_dancer/spatial_oracle.mp4",
+      "sample_id": "eval00_dancer",
+      "split": "validation",
+      "method": "spatial_oracle",
+      "cache_method": "spatial_stack_oracle",
+      "seed": 1001,
+      "prompt": "An adult dancer performs a short energetic spin and a sweeping arm movement in a spacious rehearsal studio. A full-body static shot captures the motion of clothing and reflections on the wooden floor. Soft daylight through tall windows, realistic anatomy and movement, a single uninterrupted shot.",
+      "sha256": "db5c49e4fc5c83e11899a1e9dcb685b6e57d87163dec08a0c30211255cf347c4",
+      "bytes": 340362,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval00_dancer/hybrid_oracle.mp4",
+      "sample_id": "eval00_dancer",
+      "split": "validation",
+      "method": "hybrid_oracle",
+      "cache_method": "hybrid_stack_oracle",
+      "seed": 1001,
+      "prompt": "An adult dancer performs a short energetic spin and a sweeping arm movement in a spacious rehearsal studio. A full-body static shot captures the motion of clothing and reflections on the wooden floor. Soft daylight through tall windows, realistic anatomy and movement, a single uninterrupted shot.",
+      "sha256": "dc605800384b7a58ba657acd930a0656ab0fb8e007ee94657aaebfcdcc79f2b5",
+      "bytes": 355773,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval00_dancer/hybrid_pq.mp4",
+      "sample_id": "eval00_dancer",
+      "split": "validation",
+      "method": "hybrid_pq",
+      "cache_method": "hybrid_pq",
+      "seed": 1001,
+      "prompt": "An adult dancer performs a short energetic spin and a sweeping arm movement in a spacious rehearsal studio. A full-body static shot captures the motion of clothing and reflections on the wooden floor. Soft daylight through tall windows, realistic anatomy and movement, a single uninterrupted shot.",
+      "sha256": "eef39e305fd54be1b02427545a9c551aff5bbe6eb6eed13f3a6841ca7e62ee3c",
+      "bytes": 348118,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval01_cyclist/baseline.mp4",
+      "sample_id": "eval01_cyclist",
+      "split": "validation",
+      "method": "baseline",
+      "cache_method": "none",
+      "seed": 1002,
+      "prompt": "An adult cyclist wearing a helmet rides along a wet city bicycle lane after rain. The camera follows from the side as the wheels turn and small splashes rise from puddles. Reflections of buildings slide across the pavement, realistic overcast lighting, a single uninterrupted shot.",
+      "sha256": "3b49dcd8710973d616260241407168409e217374f3bfe1e92cfc9338a6e40a98",
+      "bytes": 2248898,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval01_cyclist/sencache.mp4",
+      "sample_id": "eval01_cyclist",
+      "split": "validation",
+      "method": "sencache",
+      "cache_method": "sencache_stack",
+      "seed": 1002,
+      "prompt": "An adult cyclist wearing a helmet rides along a wet city bicycle lane after rain. The camera follows from the side as the wheels turn and small splashes rise from puddles. Reflections of buildings slide across the pavement, realistic overcast lighting, a single uninterrupted shot.",
+      "sha256": "3d26226b32f83bf0beefe45d45ec66188e191b275bc0790765a8dc41809e1e02",
+      "bytes": 2194447,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval01_cyclist/spatial_oracle.mp4",
+      "sample_id": "eval01_cyclist",
+      "split": "validation",
+      "method": "spatial_oracle",
+      "cache_method": "spatial_stack_oracle",
+      "seed": 1002,
+      "prompt": "An adult cyclist wearing a helmet rides along a wet city bicycle lane after rain. The camera follows from the side as the wheels turn and small splashes rise from puddles. Reflections of buildings slide across the pavement, realistic overcast lighting, a single uninterrupted shot.",
+      "sha256": "537225451f779ff8b0bab0067669e3db37227d2010d5763d0cca304001d5270f",
+      "bytes": 2448587,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval01_cyclist/hybrid_oracle.mp4",
+      "sample_id": "eval01_cyclist",
+      "split": "validation",
+      "method": "hybrid_oracle",
+      "cache_method": "hybrid_stack_oracle",
+      "seed": 1002,
+      "prompt": "An adult cyclist wearing a helmet rides along a wet city bicycle lane after rain. The camera follows from the side as the wheels turn and small splashes rise from puddles. Reflections of buildings slide across the pavement, realistic overcast lighting, a single uninterrupted shot.",
+      "sha256": "589891260829d8051416671b60e2b23dd17dddf1fa4f33f938a035c6fb77cbe5",
+      "bytes": 2163438,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    },
+    {
+      "path": "evaluation/eval01_cyclist/hybrid_pq.mp4",
+      "sample_id": "eval01_cyclist",
+      "split": "validation",
+      "method": "hybrid_pq",
+      "cache_method": "hybrid_pq",
+      "seed": 1002,
+      "prompt": "An adult cyclist wearing a helmet rides along a wet city bicycle lane after rain. The camera follows from the side as the wheels turn and small splashes rise from puddles. Reflections of buildings slide across the pavement, realistic overcast lighting, a single uninterrupted shot.",
+      "sha256": "3a4e1f1d63688398a5b30e211bfb77f62703514841217291f9413edb42b9389e",
+      "bytes": 2163752,
+      "video": {
+        "codec": "h264",
+        "width": 1344,
+        "height": 768,
+        "frames": 124,
+        "fps": "24/1",
+        "duration_seconds": 5.166667
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate_hz": 32000,
+        "channels": 2,
+        "duration_seconds": 5.175
+      }
+    }
+  ]
+}

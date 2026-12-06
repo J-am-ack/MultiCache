@@ -55,14 +55,17 @@ empirical sensitivity estimates, not full Jacobians or certified error bounds.
 | `sensitivity_h3.npz` | 49 mean pairs, sample counts, standard deviations and ranges |
 | `sensitivity_h3.json` | Runtime-readable mean table, geometry and verification metadata |
 | `spec.json` | Eight calibration and two evaluation prompts/seeds |
+| [`../assets/calibration/`](../assets/README.md#sensitivity-calibration-sources) | The eight original completed MP4s used to measure the published table |
 
 The published run passed all 1,568 rank/step record checks; all four ranks agreed.
 The 24 repeat probes had zero observed L2 difference. Tests recompute all 98
 mean coefficients from the raw array. The raw/table SHA-256 values are recorded
 in `sensitivity_h3.json` and checked by `tests/test_published_results.py`.
-Large source videos, encoded latents and per-rank logs are generated run artifacts
-and are excluded from Git. The published values are retained from the measured
-run; portable packaging does not represent a fresh calibration measurement.
+The eight original source videos are included in [assets](../assets/README.md),
+with prompts, seeds, relative paths and SHA-256 hashes in the
+[media manifest](../assets/manifest.json). Encoded latents and per-rank logs remain
+excluded from Git. The published values are retained from the measured run;
+portable packaging does not represent a fresh calibration measurement.
 
 ## Recreate a table
 
