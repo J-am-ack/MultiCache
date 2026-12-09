@@ -29,11 +29,49 @@ from wan.modules.model import sinusoidal_embedding_1d
 from wan.utils.fm_solvers import (FlowDPMSolverMultistepScheduler,
                                   get_sampling_sigmas, retrieve_timesteps)
 from wan.utils.fm_solvers_unipc import FlowUniPCMultistepScheduler
-from wan.utils.prompt_extend import DashScopePromptExpander, QwenPromptExpander
+try:
+    from wan.utils.prompt_extend import DashScopePromptExpander, QwenPromptExpander
+except ModuleNotFoundError as exc:
+    if exc.name != 'dashscope':
+        raise
+    DashScopePromptExpander = QwenPromptExpander = None
 from wan.utils.utils import cache_image, cache_video, str2bool
 
 from spatial_cache import block_refresh_masks, hybrid_refresh_ratio
 from partial_query import dense_stack_with_residuals, partial_query_stack
+
+# Motion-guided skip (enabled with --motion_cache; see MOTION.md)
+try:
+    from motion_cache import (
+        compute_x0_prediction,
+        compute_temporal_motion,
+        compute_motion_map,
+        pool_motion_to_tokens,
+        update_motion_statistics,
+        log_motion_statistics,
+        motion_threshold_factor,
+        compute_motion_level,
+        compute_motion_map_from_x0,
+        compute_motion_maps_from_x0,
+        aggregate_motion_map,
+    )
+    motion_cache_enabled = True
+except ModuleNotFoundError:
+    motion_cache_enabled = False
+    # Fallback stubs
+    def _dummy(*args, **kwargs):
+        return 0.0
+    compute_x0_prediction = _dummy
+    compute_temporal_motion = _dummy
+    compute_motion_map = _dummy
+    pool_motion_to_tokens = _dummy
+    update_motion_statistics = _dummy
+    log_motion_statistics = _dummy
+    motion_threshold_factor = _dummy
+    compute_motion_level = _dummy
+    compute_motion_map_from_x0 = _dummy
+    compute_motion_maps_from_x0 = _dummy
+    aggregate_motion_map = _dummy
 
 
 # =============================================================================
@@ -144,7 +182,31 @@ def sencache_forward(
 
             sensitivity_error = (self.cached_J_z_norm * norm_delta_z) + (self.cached_J_t_norm * norm_delta_t)
 
-            if sensitivity_error < current_threshold and self.accumulated_skips < self.sencache_K:
+            # Motion-guided skip (only with --motion_cache):
+            # motion > motion_ref -> tighter threshold (fewer skips),
+            # motion < motion_ref -> looser threshold (more skips).
+            # Motion additionally caps the consecutive-skip budget: high-motion
+            # scenes get a smaller effective K so a refresh is forced sooner,
+            # which is what actually separates high- from low-motion videos
+            # (the threshold alone rarely crosses the measured error scale).
+            if getattr(self, 'motion_cache_on', False):
+                motion_factor = motion_threshold_factor(
+                    self.global_motion_mean, self.motion_ref,
+                    self.motion_alpha, self.motion_decay,
+                    step_progress=self.cnt / self.num_steps,
+                    ramp_start=self.motion_ramp_start,
+                    ramp_end=self.motion_ramp_end)
+                effective_threshold = current_threshold * motion_factor
+                self.motion_factors.append(motion_factor)
+                # The consecutive-skip budget tightens with the same factor, so
+                # a high-motion scene cannot buy back skipped steps through K.
+                effective_K = max(
+                    1, int(round(self.sencache_K * min(1.0, motion_factor))))
+            else:
+                effective_threshold = current_threshold
+                effective_K = self.sencache_K
+
+            if sensitivity_error < effective_threshold and self.accumulated_skips < effective_K:
                 should_calculate = False
                 self.skip_this_step = True
                 self.accumulated_skips += 1
@@ -152,6 +214,18 @@ def sencache_forward(
             else:
                 self.skip_this_step = False
                 self.accumulated_skips = 0
+
+            if getattr(self, 'motion_cache_on', False):
+                self.motion_debug.append({
+                    'step': self.cnt,
+                    'progress': round(self.cnt / self.num_steps, 2),
+                    'motion': round(self.global_motion_mean, 4),
+                    'err': round(sensitivity_error, 1),
+                    'thr': round(effective_threshold, 1),
+                    'factor': round(motion_factor, 2),
+                    'K': effective_K,
+                    'skip': not should_calculate,
+                })
         else:
             self.skip_this_step = False
             self.accumulated_skips = 0
@@ -301,6 +375,7 @@ def sencache_forward(
             else:
                 self.cached_z = z_t.detach()
             self.cached_t = t_val.detach()
+
             if hybrid_enabled:
                 current_t_map = torch.full_like(z_t[:1], t_val.item())
                 if (local_refresh_enabled and self.cached_t_map is not None and
@@ -321,16 +396,86 @@ def sencache_forward(
     x = self.head(x, e)
     x = self.unpatchify(x, grid_sizes)
 
+    # Motion estimation using predicted x0 (after unpatchify, velocity is in latent space).
+    # MotionCache metric: per-position |frame diff| / |previous frame|, i.e. a
+    # contrast-invariant relative motion map (see motion_cache.py). Only with
+    # --motion_cache, and only on steps where we actually calculate (not skip),
+    # so the estimate is based on real model output. Steps before motion_warmup
+    # progress are ignored (x0_pred is noise-dominated); until then
+    # global_motion_mean stays 0 -> threshold factor 1 (plain SenCache).
+    if (getattr(self, 'motion_cache_on', False) and is_cond
+            and should_calculate
+            and self.cnt / self.num_steps >= self.motion_warmup):
+        velocity = x[0].detach().float()
+        x0_pred = compute_x0_prediction(z_t.float(), velocity, t_val.item())
+        diff_map, base_map, motion_map = compute_motion_maps_from_x0(x0_pred)
+        if getattr(self, 'motion_dump_dir', None):
+            tag = str(getattr(self, 'motion_tag', 'video')).replace(':', '_')
+            tag = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in tag)
+            torch.save(
+                {
+                    'step': self.cnt,
+                    'progress': self.cnt / self.num_steps,
+                    'diff': diff_map.detach().cpu(),
+                    'base': base_map.detach().cpu(),
+                },
+                os.path.join(self.motion_dump_dir, f'{tag}_step{self.cnt:02d}.pt'))
+        current_motion = aggregate_motion_map(
+            motion_map, agg=self.motion_agg, q=self.motion_quantile,
+            diff_map=diff_map, base_map=base_map)
+        self.motion_raw.append({
+            'step': self.cnt,
+            'mean': aggregate_motion_map(motion_map, 'mean'),
+            'top1': aggregate_motion_map(
+                motion_map, 'top1', diff_map=diff_map, base_map=base_map),
+        })
+        self.global_motion_mean = update_motion_statistics(
+            self.motion_history, current_motion)
+
     self.cnt += 1
     if self.cnt >= self.num_steps:
         # Log skip count for this generation
         self.all_skip_counts.append(self.current_skip_count)
         total_calls = self.num_steps
+        skip_pct = 100 * self.current_skip_count / total_calls if total_calls > 0 else 0
         logging.info(
             f"[SenCache] Generation complete: "
             f"skipped {self.current_skip_count}/{total_calls} calls "
-            f"({100 * self.current_skip_count / total_calls:.1f}%)"
+            f"({skip_pct:.1f}%)"
         )
+        if getattr(self, 'motion_cache_on', False):
+            stats = log_motion_statistics(self.motion_history)
+            factors = self.motion_factors or [1.0]
+            raw = self.motion_raw or []
+            keys = sorted({k for r in raw for k in r if k != 'step'})
+            aggs = {
+                key: (sum(r.get(key, 0.0) for r in raw) / len(raw)
+                      if raw else 0.0)
+                for key in keys
+            }
+            agg_str = ' '.join(f'{k}={aggs[k]:.4f}' for k in keys)
+            logging.info(
+                f"[MotionCache] video={getattr(self, 'motion_tag', '?')} "
+                f"level({self.motion_agg}) avg={stats['avg_motion']:.4f} "
+                f"max={stats['max_motion']:.4f} min={stats['min_motion']:.4f} "
+                f"samples={stats['samples']} | {agg_str} | "
+                f"per_step={[round(r['mean'], 4) for r in raw]} | "
+                f"factor avg={sum(factors) / len(factors):.3f} "
+                f"range={min(factors):.3f}..{max(factors):.3f}"
+            )
+            dbg = self.motion_debug or []
+            if dbg:
+                logging.info(
+                    f"[MotionDebug] video={getattr(self, 'motion_tag', '?')} "
+                    f"decisions={len(dbg)} skipped={sum(d['skip'] for d in dbg)}"
+                )
+                for d in dbg:
+                    logging.info(
+                        f"  step={d['step']:2d} p={d['progress']:.2f} "
+                        f"motion={d['motion']:.4f} err={d['err']:9.1f} "
+                        f"thr={d['thr']:9.1f} factor={d['factor']:.2f} "
+                        f"K={d['K']} {'SKIP' if d['skip'] else 'FULL'}"
+                    )
         # Reset all state for next generation
         self.current_skip_count = 0
         self.cnt = 0
@@ -345,6 +490,12 @@ def sencache_forward(
         self.cached_J_t_norm = None
         self.accumulated_skips = 0
         self.skip_this_step = False
+        if getattr(self, 'motion_cache_on', False):
+            self.global_motion_mean = 0.0
+            self.motion_history = []
+            self.motion_factors = []
+            self.motion_raw = []
+            self.motion_debug = []
         if spatial_enabled:
             ratio = (self.spatial_refreshed_tokens / self.spatial_total_tokens
                      if self.spatial_total_tokens else 0.0)
@@ -426,7 +577,7 @@ def _parse_args():
 
     # I/O arguments
     parser.add_argument("--prompt_file", type=str, default=None,
-                        help="JSONL file containing prompts. Overrides --prompt, --image, etc.")
+                        help="JSON array, JSONL, or text file containing prompts. Overrides --prompt, --image, etc.")
     parser.add_argument("--output_dir", type=str, default="outputs",
                         help="Directory to save generated videos/images.")
     parser.add_argument("--save_file", type=str, default=None,
@@ -501,6 +652,38 @@ def _parse_args():
                         help="Minimum block fraction for a local refresh.")
     parser.add_argument("--partial_query_attention", action="store_true", default=False,
                         help="Use experimental partial-query execution for Hybrid local refreshes.")
+
+    # Motion arguments (independent of spatial cache, used for global skip control)
+    parser.add_argument("--motion_cache", action="store_true", default=False,
+                        help="Enable motion-guided skip (SenCache enhancement).")
+    parser.add_argument("--motion_alpha", type=float, default=4.0,
+                        help="Motion: steepness of the threshold mapping "
+                             "(factor = (ref/motion)**(alpha*ramp)).")
+    parser.add_argument("--motion_ref", type=float, default=0.8,
+                        help="Motion: reference motion level; above it skip less, below it skip more.")
+    parser.add_argument("--motion_decay", type=float, default=0.0,
+                        help="Motion: late-stage decay rate (0 keeps the effect constant).")
+    parser.add_argument("--motion_ramp_start", type=float, default=0.3,
+                        help="Motion: progress at which modulation starts (x0 motion "
+                             "is blur-dominated before this).")
+    parser.add_argument("--motion_ramp_end", type=float, default=0.5,
+                        help="Motion: progress at which modulation reaches full strength.")
+    parser.add_argument("--motion_agg", type=str, default="mean",
+                        help="Motion: aggregate of the relative motion map "
+                             "('mean' or 'pXX', e.g. p90).")
+    parser.add_argument("--motion_dump_dir", type=str, default=None,
+                        help="Motion: save per-step diff/base maps here for calibration.")
+    parser.add_argument("--motion_quantile", type=float, default=0.95,
+                        help="Motion: quantile used when --motion_agg is pXX (unused for mean).")
+    parser.add_argument("--prompt_indices", type=str, default=None,
+                        help="Comma-separated prompt indices to run (e.g. '5,6,7'). "
+                             "Lets new prompts be added to --prompt_file without "
+                             "regenerating the existing ones.")
+    parser.add_argument("--stats_suffix", type=str, default="",
+                        help="Suffix for rank_<r>_sencache_stats<suffix>.txt so "
+                             "partial runs do not overwrite earlier stats.")
+    parser.add_argument("--motion_warmup", type=float, default=0.2,
+                        help="Motion: ignore steps before this denoising progress (noisy x0).")
 
     args = parser.parse_args()
     _validate_args(args)
@@ -607,6 +790,27 @@ def _apply_sencache(pipeline, args, rank):
     model.accumulated_skips = 0
     model.skip_this_step = False       # decision flag shared between cond/uncond
 
+    # Motion state (only when --motion_cache is explicitly enabled)
+    model.motion_cache_on = args.motion_cache
+    if args.motion_cache:
+        model.motion_alpha = args.motion_alpha
+        model.motion_decay = args.motion_decay
+        model.motion_ref = args.motion_ref
+        model.motion_ramp_start = args.motion_ramp_start
+        model.motion_ramp_end = args.motion_ramp_end
+        model.motion_quantile = args.motion_quantile
+        model.motion_agg = args.motion_agg
+        model.motion_warmup = args.motion_warmup
+        model.motion_tag = '?'
+        model.motion_factors = []
+        model.global_motion_mean = 0.0
+        model.motion_history = []
+        model.motion_raw = []
+        model.motion_debug = []
+        model.motion_dump_dir = args.motion_dump_dir
+        if args.motion_dump_dir:
+            os.makedirs(args.motion_dump_dir, exist_ok=True)
+
     if args.spatial_cache and args.hybrid_cache:
         raise ValueError("--spatial_cache and --hybrid_cache are mutually exclusive")
     if args.partial_query_attention and not args.hybrid_cache:
@@ -680,6 +884,14 @@ def _apply_sencache(pipeline, args, rank):
             f"min_ratio={model.hybrid_min_ratio}, "
             f"full_multiplier={model.hybrid_full_multiplier}, "
             f"partial_backend={'partial-query' if model.partial_query_enabled else 'oracle'}")
+    # Motion config (independent of spatial cache)
+    if args.motion_cache:
+        if not motion_cache_enabled:
+            raise ValueError("--motion_cache requires motion_cache.py")
+        logging.info(
+            f"    motion cache = ON, alpha={args.motion_alpha}, "
+            f"ref={args.motion_ref}, decay={args.motion_decay}, "
+            f"agg={args.motion_agg}, warmup={args.motion_warmup}")
 
     return True
 
@@ -695,18 +907,36 @@ def _load_prompts(args, rank, world_size):
     if args.prompt_file:
         logging.info(f"Rank {rank} loading prompts from {args.prompt_file}")
         with open(args.prompt_file, 'r') as f:
-            for i, line in enumerate(f):
+            raw = f.read()
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, list):
+            entries = parsed
+        elif isinstance(parsed, (dict, str)):
+            entries = [parsed]
+        else:
+            entries = []
+            for line in raw.splitlines():
                 line = line.strip()
                 if not line:
                     continue
                 try:
-                    data = json.loads(line)
-                    if "prompt" not in data:
-                        data = {"prompt": line}
+                    entries.append(json.loads(line))
                 except json.JSONDecodeError:
-                    data = {"prompt": line}
-                data.setdefault("vbench_original_index", i)
-                all_prompts.append(data)
+                    entries.append(line)
+        for i, entry in enumerate(entries):
+            if isinstance(entry, str):
+                data = {"prompt": entry}
+            elif isinstance(entry, dict):
+                data = entry.copy()
+                if "prompt" not in data:
+                    raise ValueError(f"Prompt entry {i} is missing 'prompt'")
+            else:
+                raise ValueError(f"Prompt entry {i} must be a string or object")
+            data.setdefault("vbench_original_index", i)
+            all_prompts.append(data)
         logging.info(f"Rank {rank} loaded {len(all_prompts)} prompts.")
     else:
         logging.info("No --prompt_file given, running in single-prompt mode.")
@@ -721,6 +951,18 @@ def _load_prompts(args, rank, world_size):
             "src_ref_images": args.src_ref_images,
         }
         all_prompts = [single]
+
+    # Optional subset selection, so new prompts can be added to an existing
+    # prompt file without regenerating the ones already on disk.
+    if args.prompt_indices:
+        wanted = {int(s) for s in args.prompt_indices.split(',') if s.strip()}
+        all_prompts = [p for p in all_prompts
+                       if p.get('vbench_original_index') in wanted]
+        missing = wanted - {p.get('vbench_original_index') for p in all_prompts}
+        if missing:
+            logging.warning(f"Rank {rank}: indices not found: {sorted(missing)}")
+        logging.info(f"Rank {rank} filtered to indices {sorted(wanted)} "
+                     f"({len(all_prompts)} prompts).")
 
     # Shard across ranks
     my_prompts = all_prompts[rank::world_size]
@@ -785,6 +1027,9 @@ def _save_output(video, args, item_prompt, item_index, cfg, rank, use_sencache):
         cache_tag = (f"_SenCache_S{args.sencache_thresh_start}"
                      f"_M{args.sencache_thresh_main}"
                      f"_K{args.sencache_K}").replace(".", "")
+        if args.motion_cache:
+            cache_tag += (f"_Motion_A{args.motion_alpha}_R{args.motion_ref}"
+                          f"_D{args.motion_decay}").replace(".", "")
 
     if args.output_dir:
         idx_str = f"{item_index:04d}" if isinstance(item_index, int) else str(item_index)
@@ -839,6 +1084,10 @@ def generate(args):
     # Prompt extension
     prompt_expander = None
     if args.use_prompt_extend:
+        if DashScopePromptExpander is None:
+            raise ModuleNotFoundError(
+                "Prompt extension requires 'dashscope' in this Wan installation. "
+                "Install it in the active Python environment or omit --use_prompt_extend.")
         if args.prompt_extend_method == "dashscope":
             prompt_expander = DashScopePromptExpander(
                 model_name=args.prompt_extend_model,
@@ -882,6 +1131,7 @@ def generate(args):
     for prompt_idx, prompt_data in enumerate(my_prompts):
         item_prompt = prompt_data.get('prompt')
         item_index = prompt_data.get('vbench_original_index', 'unknown')
+        pipeline.model.motion_tag = f"{prompt_idx:04d}:{str(item_prompt)[:30]}"
         item_seed = args.base_seed
 
         logging.info(f"Rank {rank} [{prompt_idx + 1}/{len(my_prompts)}]: "
@@ -1035,7 +1285,9 @@ def generate(args):
         logging.info(f"  Per-video skip counts: {all_skip_counts}")
 
         if args.output_dir:
-            save_path = os.path.join(args.output_dir, f"rank_{rank}_sencache_stats.txt")
+            save_path = os.path.join(
+                args.output_dir,
+                f"rank_{rank}_sencache_stats{args.stats_suffix}.txt")
             with open(save_path, "w") as f:
                 f.write(f"Rank: {rank}\n")
                 f.write(f"Videos processed: {len(all_skip_counts)}\n")

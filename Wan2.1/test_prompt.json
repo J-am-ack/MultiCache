@@ -1,1 +1,41 @@
-Summer beach vacation style, a white cat wearing sunglasses sits on a surfboard. The fluffy-furred feline gazes directly at the camera with a relaxed expression. Blurred beach scenery forms the background featuring crystal-clear waters, distant green hills, and a blue sky dotted with white clouds. The cat assumes a naturally relaxed posture, as if savoring the sea breeze and warm sunlight. A close-up shot highlights the feline's intricate details and the refreshing atmosphere of the seaside.
+[
+  {
+    "prompt": "Locked camera, close-up portrait of an elderly man sitting still by a window, soft daylight, natural skin texture."
+  },
+  {
+    "prompt": "A bright red toy car speeds from left to right across a table, stationary camera, still background."
+  },
+  {
+    "prompt": "Summer beach vacation style, a white cat wearing sunglasses sits on a surfboard. The fluffy-furred feline gazes directly at the camera with a relaxed expression. Blurred beach scenery forms the background featuring crystal-clear waters, distant green hills, and a blue sky dotted with white clouds. The cat assumes a naturally relaxed posture, as if savoring the sea breeze and warm sunlight. A close-up shot highlights the feline's intricate details and the refreshing atmosphere of the seaside."
+  },
+  {
+    "prompt": "In a still frame, in the heart of the old city, a row of ornate lantern-style streetlamps bathed the narrow alleyway in a warm, welcoming light."
+  },
+  {
+    "prompt": "A person is laughing"
+  },
+  {
+    "prompt": "A close-up of an antique brass pocket watch resting on dark velvet, locked-off camera, soft side light, the scene is completely still.",
+    "motion_class": "static"
+  },
+  {
+    "prompt": "A stack of old hardcover books on a wooden desk beside a lamp, static camera, warm light, nothing in the frame moves.",
+    "motion_class": "static"
+  },
+  {
+    "prompt": "Three red apples in a white ceramic bowl on a kitchen counter, soft daylight, locked camera, the scene stays perfectly still.",
+    "motion_class": "static"
+  },
+  {
+    "prompt": "A cheetah sprints across open grassland from left to right, camera panning to track it, dust kicked up behind.",
+    "motion_class": "motion"
+  },
+  {
+    "prompt": "A dancer in a flowing red dress spins rapidly on a dark stage, locked camera, fabric swirling through the air.",
+    "motion_class": "motion"
+  },
+  {
+    "prompt": "A flock of pigeons bursts into flight from a city square, wings flapping, camera static, birds filling the frame.",
+    "motion_class": "motion"
+  }
+]
